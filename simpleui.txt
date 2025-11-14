@@ -1,0 +1,199 @@
+--// SimpleUI Library by ChatGPT
+
+local SimpleUI = {}
+
+local TweenService = game:GetService("TweenService")
+local UIS = game:GetService("UserInputService")
+
+-- // Criar janela principal
+function SimpleUI:CreateWindow(config)
+    config = config or {}
+    local title = config.Title or "Simple UI"
+    local size = config.Size or UDim2.fromOffset(500, 350)
+
+    local ScreenGui = Instance.new("ScreenGui")
+    ScreenGui.Parent = game.Players.LocalPlayer:WaitForChild("PlayerGui")
+    ScreenGui.IgnoreGuiInset = true
+
+    local Main = Instance.new("Frame")
+    Main.Size = size
+    Main.Position = UDim2.new(0.5, -size.X.Offset/2, 0.5, -size.Y.Offset/2)
+    Main.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+    Main.Active = true
+    Main.Draggable = true
+    Main.Parent = ScreenGui
+
+    local Topbar = Instance.new("Frame")
+    Topbar.Size = UDim2.new(1, 0, 0, 40)
+    Topbar.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+    Topbar.Parent = Main
+
+    local TitleLabel = Instance.new("TextLabel")
+    TitleLabel.Size = UDim2.new(1, -10, 1, 0)
+    TitleLabel.Position = UDim2.new(0, 10, 0, 0)
+    TitleLabel.BackgroundTransparency = 1
+    TitleLabel.Text = title
+    TitleLabel.Font = Enum.Font.GothamBold
+    TitleLabel.TextSize = 18
+    TitleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+    TitleLabel.TextXAlignment = Enum.TextXAlignment.Left
+    TitleLabel.Parent = Topbar
+
+    local TabHolder = Instance.new("Frame")
+    TabHolder.Size = UDim2.new(0, 120, 1, -40)
+    TabHolder.Position = UDim2.new(0, 0, 0, 40)
+    TabHolder.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+    TabHolder.Parent = Main
+
+    local UIList = Instance.new("UIListLayout")
+    UIList.Parent = TabHolder
+    UIList.SortOrder = Enum.SortOrder.LayoutOrder
+
+    local PageFolder = Instance.new("Folder")
+    PageFolder.Name = "Pages"
+    PageFolder.Parent = Main
+
+    local window = {}
+
+    function window:CreateTab(name)
+        local TabButton = Instance.new("TextButton")
+        TabButton.Size = UDim2.new(1, 0, 0, 40)
+        TabButton.Text = name
+        TabButton.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+        TabButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+        TabButton.Font = Enum.Font.Gotham
+        TabButton.TextSize = 14
+        TabButton.Parent = TabHolder
+
+        local Page = Instance.new("ScrollingFrame")
+        Page.Size = UDim2.new(1, -120, 1, -40)
+        Page.Position = UDim2.new(0, 120, 0, 40)
+        Page.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+        Page.ScrollBarThickness = 6
+        Page.Visible = false
+        Page.Parent = PageFolder
+
+        local List = Instance.new("UIListLayout")
+        List.Parent = Page
+        List.Padding = UDim.new(0, 6)
+
+        TabButton.MouseButton1Click:Connect(function()
+            for _, v in ipairs(PageFolder:GetChildren()) do
+                v.Visible = false
+            end
+            Page.Visible = true
+        end)
+
+        local tabFunctions = {}
+
+        function tabFunctions:Button(text, callback)
+            callback = callback or function() end
+            local Btn = Instance.new("TextButton")
+            Btn.Size = UDim2.new(1, -10, 0, 35)
+            Btn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+            Btn.Text = text
+            Btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+            Btn.Font = Enum.Font.Gotham
+            Btn.TextSize = 14
+            Btn.Parent = Page
+
+            Btn.MouseButton1Click:Connect(callback)
+        end
+
+        function tabFunctions:Toggle(text, callback)
+            callback = callback or function() end
+
+            local Frame = Instance.new("Frame")
+            Frame.Size = UDim2.new(1, -10, 0, 35)
+            Frame.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+            Frame.Parent = Page
+
+            local Label = Instance.new("TextLabel")
+            Label.Size = UDim2.new(1, -50, 1, 0)
+            Label.Position = UDim2.new(0, 10, 0, 0)
+            Label.BackgroundTransparency = 1
+            Label.Text = text
+            Label.TextColor3 = Color3.fromRGB(255, 255, 255)
+            Label.Font = Enum.Font.Gotham
+            Label.TextSize = 14
+            Label.TextXAlignment = Enum.TextXAlignment.Left
+            Label.Parent = Frame
+
+            local ToggleBtn = Instance.new("TextButton")
+            ToggleBtn.Size = UDim2.new(0, 40, 0, 20)
+            ToggleBtn.Position = UDim2.new(1, -50, 0.5, -10)
+            ToggleBtn.BackgroundColor3 = Color3.fromRGB(100, 0, 0)
+            ToggleBtn.Text = "OFF"
+            ToggleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+            ToggleBtn.Font = Enum.Font.GothamBold
+            ToggleBtn.TextSize = 12
+            ToggleBtn.Parent = Frame
+
+            local state = false
+            ToggleBtn.MouseButton1Click:Connect(function()
+                state = not state
+                ToggleBtn.Text = state and "ON" or "OFF"
+                ToggleBtn.BackgroundColor3 = state and Color3.fromRGB(0, 120, 0) or Color3.fromRGB(120, 0, 0)
+                callback(state)
+            end)
+        end
+
+        function tabFunctions:Slider(text, min, max, callback)
+            callback = callback or function() end
+
+            local Frame = Instance.new("Frame")
+            Frame.Size = UDim2.new(1, -10, 0, 40)
+            Frame.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+            Frame.Parent = Page
+
+            local Label = Instance.new("TextLabel")
+            Label.Size = UDim2.new(1, 0, 0, 20)
+            Label.BackgroundTransparency = 1
+            Label.Text = text
+            Label.TextColor3 = Color3.fromRGB(255, 255, 255)
+            Label.Font = Enum.Font.Gotham
+            Label.TextSize = 14
+            Label.Parent = Frame
+
+            local Bar = Instance.new("Frame")
+            Bar.Size = UDim2.new(1, -20, 0, 10)
+            Bar.Position = UDim2.new(0, 10, 0, 25)
+            Bar.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+            Bar.Parent = Frame
+
+            local Fill = Instance.new("Frame")
+            Fill.Size = UDim2.new(0, 0, 1, 0)
+            Fill.BackgroundColor3 = Color3.fromRGB(120, 60, 255)
+            Fill.Parent = Bar
+
+            local dragging = false
+
+            Bar.InputBegan:Connect(function(input)
+                if input.UserInputType == Enum.UserInputType.MouseButton1 then
+                    dragging = true
+                end
+            end)
+
+            UIS.InputEnded:Connect(function(input)
+                if input.UserInputType == Enum.UserInputType.MouseButton1 then
+                    dragging = false
+                end
+            end)
+
+            UIS.InputChanged:Connect(function(input)
+                if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+                    local pos = math.clamp((input.Position.X - Bar.AbsolutePosition.X) / Bar.AbsoluteSize.X, 0, 1)
+                    Fill.Size = UDim2.new(pos, 0, 1, 0)
+                    local value = math.floor(min + (max - min) * pos)
+                    callback(value)
+                end
+            end)
+        end
+
+        return tabFunctions
+    end
+
+    return window
+end
+
+return SimpleUI
